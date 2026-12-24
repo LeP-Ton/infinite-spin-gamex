@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.DS_Store
+.agentdocs/
+AGENTS.md
+CLAUDE.md
+*.zip
+.env
+.env.*

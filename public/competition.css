@@ -1,0 +1,136 @@
+/* 联赛布阵沿用大厅的冰蓝、火橙队色。 */
+.prep-actions,.opening,.experience,.growth-rewards,.watch-bar {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.preparation .page-title { align-items:center; margin-bottom:16px; }
+.face-off {
+  position:relative;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 8% minmax(0,1fr);
+  align-items:center;
+  border-radius:12px;
+  border:1px solid #475870;
+  background:linear-gradient(0deg,#060d19ed,transparent 68%,#070d1985),
+    linear-gradient(100deg,#123d56a6,#0c142536,#501e22a6),var(--card) center 54%/cover;
+  padding:14px 2%;
+  overflow:hidden;
+}
+.face-off > strong {
+  text-align:center;
+  font:italic 950 clamp(23px,4.2vw,64px)/1 var(--display);
+  letter-spacing:-.06em;
+  color:#fff4da;
+  text-shadow:0 4px 20px #ee692b,0 1px 4px #321511;
+}
+.my-seats,.their-seats { display:flex; gap:8px; justify-content:center; }
+.their-seats { flex-flow:row-reverse; }
+.starter {
+  min-width:0;
+  flex:1;
+  position:relative;
+  text-align:center;
+  display:grid;
+  justify-items:center;
+  border:1px solid transparent;
+  border-radius:8px;
+  padding:10px 0;
+  gap:4px;
+  text-shadow:0 1px 4px #000;
+  background:linear-gradient(0deg,#0a101ee6,transparent 63%);
+}
+.starter img {
+  width:100%;
+  height:clamp(126px,22vh,253px);
+  filter:drop-shadow(0 3px 6px #040c19a3);
+}
+.their-seats img { transform:scaleX(-1); }
+.duel .starter { max-width:340px; }
+.starter span { font-size:13px; color:var(--athlete); }
+.starter b { color:white; font-size:18px; }
+.starter em,.reserve em { font:normal 12px var(--body); color:#d9e6fa; }
+.starter small {
+  font-size:12px;
+  color:var(--ally);
+  padding:3px 10px;
+  background:#0b1c2be0;
+  border-radius:3px;
+}
+.their-seats small { color:var(--enemy); }
+.starter[aria-pressed=true],.reserve[aria-pressed=true] {
+  border-color:var(--ice);
+  background:linear-gradient(0deg,#102a40,#337ba332);
+  box-shadow:inset 0 0 16px #55d4fd22;
+}
+button.starter:hover,.reserve:hover,.watch-bar button:hover,.growth-rewards button:hover { border-color:#fff1c8; }
+.opening { justify-content:space-between; margin:14px 0 19px; flex-wrap:wrap; color:var(--muted); font-size:13px; }
+.cycle-guide { display:block; font-size:12px; color:#bbcee7; }
+.coach { display:grid; grid-template-columns:1.32fr 1fr; gap:24px; }
+.reserves { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.reserve,.watch-bar button,.growth-rewards button {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  border:1px solid #32435f;
+  border-radius:7px;
+  overflow:hidden;
+  background:linear-gradient(110deg,#1b2a40,#111a2b);
+  text-align:left;
+  padding:0 12px 0 0;
+  color:var(--muted);
+  font-size:12px;
+}
+.reserve img,.watch-bar img,.growth-rewards img {
+  width:58px;
+  height:60px;
+  object-fit:cover;
+  background:radial-gradient(ellipse at 50% 80%,color-mix(in srgb,var(--athlete,#719bcd) 50%,transparent),transparent);
+}
+.reserve b,.watch-bar b,.growth-rewards b { color:var(--text); font-size:14px; }
+.reserve small,.watch-bar small,.growth-rewards small { display:block; font-size:11px; margin-top:3px; }
+.reserve em { margin-left:auto; color:var(--ice); white-space:nowrap; }
+.selected-player { padding:16px 20px; }
+.selected-player .prep-actions { justify-content:space-between; margin-top:12px; flex-wrap:wrap; gap:6px; }
+.experience { color:var(--ice); margin-block:8px; }
+.experience .meter { flex:1; }
+.growth-rewards { margin-block:12px; flex-wrap:wrap; }
+.growth-rewards button { color:var(--ice); min-width:248px; flex:1; }
+.growth-rewards button > span { flex:1; }
+.watching .arena-frame { height:clamp(350px,calc(100svh - 220px),790px); }
+.watching:has(.watch-bar[hidden]) .arena-frame { height:clamp(350px,calc(100svh - 150px),840px); }
+.watching canvas { cursor:default; }
+.watch-bar { justify-content:center; margin-top:10px; }
+.watch-bar button { position:relative; flex:1; max-width:252px; height:60px; }
+.watch-bar .meter { position:absolute; bottom:0; left:0; right:0; height:3px; }
+.watch-bar button[aria-pressed=true] { background:linear-gradient(115deg,#6a342b,#261a26); border-color:var(--warm); }
+.watch-bar button[aria-pressed=true] small { color:var(--gold); }
+.watch-note { margin-right:10px; }
+.watch-note b { color:var(--ice); }
+.action-call.highlight strong { color:#ffe5ac; font-size:24px; text-shadow:0 0 18px #fa7025; }
+.watching .arena-caption { background:linear-gradient(90deg,#071326dd,transparent 70%); padding-inline:9px; }
+@media (max-width:1080px) {
+  .coach { grid-template-columns:minmax(0,1fr) minmax(320px,.9fr); gap:12px; }
+  .reserves { grid-template-columns:1fr; }
+  .watch-bar:has(button:nth-child(4)) .watch-note { display:none; }
+  .starter img { height:160px; }
+}
+@media (max-width:780px) {
+  .coach { grid-template-columns:1fr; }
+  .preparation .page-title,.page-title:has([data-action=return-prep]) { flex-wrap:wrap; gap:10px; }
+  .starter b { font-size:14px; }
+  .starter small,.starter em { font-size:10px; padding-inline:1px; }
+  .starter img { height:118px; }
+  .face-off:not(.duel) { grid-template-columns:1fr; gap:3px; }
+  .face-off:not(.duel) > strong { position:absolute; left:47%; top:47%; }
+  .face-off:not(.duel) .their-seats { order:-1; margin-bottom:10px; flex-flow:row; }
+  .face-off:not(.duel) img { height:80px; }
+  .watch-bar { gap:4px; }
+  .watch-bar:has(button:nth-child(4)) img { display:none; }
+  .watch-bar:has(button:nth-child(4)) button { padding:0 4px; justify-content:center; }
+  .watch-bar b { font-size:12px; }
+  .watch-note { font-size:11px; }
+  .watch-note small { max-width:130px; }
+  .watching .arena-frame { height:clamp(345px,60svh,530px); }
+  .watching .round-controls { flex-wrap:wrap; flex-shrink:1; justify-content:flex-end; }
+}
