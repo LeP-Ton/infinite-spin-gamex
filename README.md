@@ -2,6 +2,8 @@
 
 LabX GameX 原创 2D 悠悠球竞技养成 RPG，面向桌面浏览器。
 
+**[在线试玩《无限火力》](https://lep-ton.github.io/infinite-spin-gamex/)** · 推荐使用桌面浏览器，进度保存在当前浏览器中。
+
 ![校园竞技场三人团体赛](docs/arena.jpg)
 
 ## 开始竞技
