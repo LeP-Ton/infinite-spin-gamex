@@ -18,6 +18,7 @@ import type { Point, Routine } from '../yoyo/flight.js'
 const W = 1320, H = 570
 const spriteWidth = 384, spriteHeight = 416
 const art = new Map<string,HTMLImageElement>()
+const stalled = new Set<string>()
 type Rig = Record<string,Point[][]>
 let joints: Rig = (window as Window & {spinAnchors?:Rig}).spinAnchors ?? {}
 let anchors: Promise<void> | undefined
@@ -27,7 +28,7 @@ function asset(path:string) {
   if (known) return known
   const img = new Image()
   img.decoding = 'async'
-  img.src = 'art/' + path
+  img.src = 'art/' + path + (stalled.delete(path) ? '?retry='+Date.now() : '')
   art.set(path,img)
   return img
 }
@@ -59,17 +60,29 @@ export async function preload(battle:Battle, progress:(done:number,total:number)
   // 慢速网络可能需要数分钟，只有进度停滞才提示重试。
   let timer = 0
   let refreshTimeout = () => {}
+  const pending = new Map<string,HTMLImageElement>()
   const timeout = new Promise<never>((_,reject)=>{
     refreshTimeout = ()=>{
       clearTimeout(timer)
-      timer = window.setTimeout(()=>reject(new Error('赛场加载超时')),90000)
+      timer = window.setTimeout(()=>{
+        // 避免浏览器把重试合并到已经停滞的请求上。保留已就绪的图片。
+        for (const [path,image] of pending) {
+          if (art.get(path) !== image) continue
+          art.delete(path)
+          stalled.add(path)
+          image.removeAttribute('src')
+        }
+        reject(new Error('赛场加载超时'))
+      },90000)
     }
     refreshTimeout()
   })
   const images = [...paths].map(async path=>{
     const image = asset(path)
+    pending.set(path,image)
     try {
       await image.decode()
+      pending.delete(path)
       refreshTimeout()
       progress(++done,paths.size)
     } catch (error) {
