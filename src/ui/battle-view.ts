@@ -70,6 +70,7 @@ export class MatchView {
   readonly battle:Battle
   private readonly arena:Arena
   private running = true
+  private ready = false
   private loopId = 0
   private lastTime = 0
   private worldTime = 0
@@ -100,8 +101,32 @@ export class MatchView {
       const selected = this.arena.targetAt(event,this.battle)
       if (selected) this.setTarget(selected)
     })
-    preload(battle)
-    this.sound.arena(battle.config.arena)
+    void this.prepareArena()
+  }
+  private async prepareArena() {
+    const overlay = document.querySelector<HTMLElement>('#arena-pause')!
+    overlay.hidden = false
+    overlay.innerHTML = '<div class="pause-panel"><h2>球手入场</h2><span role="status"></span>'+
+      '<button class="btn secondary" data-action="leave-match">返回大厅</button></div>'
+    const status = overlay.querySelector('span')!
+    try {
+      await preload(this.battle,(done,total)=>{
+        status.textContent = '正在加载赛场和球手 · '+done+' / '+total
+      })
+    } catch {
+      if (!this.running) return
+      const message = document.createElement('span')
+      message.textContent = '加载失败，请检查网络连接'
+      const retry = document.createElement('button')
+      retry.className = 'btn primary'
+      retry.textContent = '重新加载'
+      retry.onclick = ()=>void this.prepareArena()
+      status.replaceWith(message,retry)
+      return
+    }
+    if (!this.running) return
+    this.ready = true
+    this.sound.arena(this.battle.config.arena)
     this.update(true)
     this.loopId = requestAnimationFrame(this.loop)
   }
@@ -174,6 +199,7 @@ export class MatchView {
     this.apply({move:id,target:target.id})
   }
   key(key:string) {
+    if (!this.ready) return false
     if (key === 'Escape' || key === ' ') { this.setPause(!this.paused); return true }
     if (key === 'a') { this.auto ? this.toggleSpecial() : this.toggleAuto(); return true }
     if (key === 'h') { this.toggleCinema(); return true }
@@ -285,6 +311,7 @@ export class MatchView {
     return '悬停查看完成度 · 支援时先选我方队员 · 1–4 招式 / 5 绝技 / Q 防守 / R 重抛'
   }
   private update(refreshHud:boolean) {
+    if (!this.ready) return
     const battle = this.battle
     const bHud = document.querySelector<HTMLElement>('#battle-hud')!
     const panel = document.querySelector<HTMLElement>('#command-panel')!

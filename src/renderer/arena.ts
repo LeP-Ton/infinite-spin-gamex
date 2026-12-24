@@ -39,20 +39,42 @@ function cover(ctx:CanvasRenderingContext2D,img:HTMLImageElement,x:number,y:numb
   const ih = img.height * scale
   ctx.drawImage(img,x+(w-iw)/2+offset,y+(h-ih)*.49,iw,ih)
 }
-export function preload(battle:Battle) {
-  asset(battle.config.arena + '.jpg')
-  asset('rims.jpg')
+export async function preload(battle:Battle, progress:(done:number,total:number)=>void) {
+  const paths = new Set([battle.config.arena + '.jpg','rims.jpg'])
   for (const fighter of battle.fighters) {
     const id = fighter.build.athlete
-    if(usesQiClips(fighter))qiSheets.forEach(asset)
-    if (skeletons[id]) asset(id+'-rig.png')
-    for (const frame of [0,3,5]) asset(id + '-' + frame + '.png')
-    asset(id+'-portrait.png')
-    asset('fx-' + fighter.build.athlete + '.jpg')
+    if (usesQiClips(fighter)) qiSheets.forEach(path=>paths.add(path))
+    if (skeletons[id]) paths.add(id+'-rig.png')
+    else for (const frame of [0,3,5]) paths.add(id + '-' + frame + '.png')
+    paths.add(id+'-portrait.png')
+    paths.add('fx-' + id + '.jpg')
   }
-  if (Object.keys(joints).length) return
-  anchors ??= fetch('art/anchors.json').then(result => result.json()).then(value => { joints = value as Rig })
-    .catch(() => { anchors = undefined })
+  if (!Object.keys(joints).length) {
+    anchors ??= fetch('art/anchors.json').then(result => result.json()).then(value => { joints = value as Rig })
+      .catch(error => { anchors = undefined; throw error })
+  }
+  // 首次联网加载可能比几轮动作还长，等本场素材解码后再推进时间轴。
+  let done = 0
+  progress(done,paths.size)
+  const images = [...paths].map(async path=>{
+    const image = asset(path)
+    try {
+      await image.decode()
+      progress(++done,paths.size)
+    } catch (error) {
+      if (art.get(path) === image) art.delete(path)
+      throw error
+    }
+  })
+  let timer = 0
+  const timeout = new Promise<never>((_,reject)=>{
+    timer = window.setTimeout(()=>reject(new Error('赛场加载超时')),90000)
+  })
+  try {
+    await Promise.race([Promise.all([...images,anchors]),timeout])
+  } finally {
+    clearTimeout(timer)
+  }
 }
 
 interface Spot extends Point { scale:number }
