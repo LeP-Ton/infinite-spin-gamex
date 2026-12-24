@@ -56,23 +56,31 @@ export async function preload(battle:Battle, progress:(done:number,total:number)
   // 首次联网加载可能比几轮动作还长，等本场素材解码后再推进时间轴。
   let done = 0
   progress(done,paths.size)
+  // 慢速网络可能需要数分钟，只有进度停滞才提示重试。
+  let timer = 0
+  let refreshTimeout = () => {}
+  const timeout = new Promise<never>((_,reject)=>{
+    refreshTimeout = ()=>{
+      clearTimeout(timer)
+      timer = window.setTimeout(()=>reject(new Error('赛场加载超时')),90000)
+    }
+    refreshTimeout()
+  })
   const images = [...paths].map(async path=>{
     const image = asset(path)
     try {
       await image.decode()
+      refreshTimeout()
       progress(++done,paths.size)
     } catch (error) {
       if (art.get(path) === image) art.delete(path)
       throw error
     }
   })
-  let timer = 0
-  const timeout = new Promise<never>((_,reject)=>{
-    timer = window.setTimeout(()=>reject(new Error('赛场加载超时')),90000)
-  })
   try {
     await Promise.race([Promise.all([...images,anchors]),timeout])
   } finally {
+    refreshTimeout = () => {}
     clearTimeout(timer)
   }
 }
